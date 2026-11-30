@@ -44,6 +44,7 @@ export interface UploadItem {
   startedAt: number | null;
   finishedAt: number | null;
   bytesPerSecond: number;
+  policy: DuplicatePolicy;
 }
 
 export interface QueueSummary {
@@ -131,9 +132,13 @@ export class UploadManager {
   private cancelled = new Set<string>();
   private running = 0;
   private counter = 0;
-  duplicatePolicy: DuplicatePolicy = "ask";
-  maxBytes = 500 * 1024 * 1024;
-  onFinished?: (item: UploadItem) => void;
+  private maxBytes = 500 * 1024 * 1024;
+  private onFinished?: (item: UploadItem) => void;
+
+  configure(options: { maxBytes?: number; onFinished?: (item: UploadItem) => void }) {
+    if (options.maxBytes) this.maxBytes = options.maxBytes;
+    if (options.onFinished) this.onFinished = options.onFinished;
+  }
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener);
@@ -170,7 +175,12 @@ export class UploadManager {
   }
 
   /** Queue files for one batch. Returns the number of accepted files. */
-  async addBatch(files: { file: File; relativePath: string | null }[], options: UploadOptions, batchName?: string): Promise<number> {
+  async addBatch(
+    files: { file: File; relativePath: string | null }[],
+    options: UploadOptions,
+    batchName?: string,
+    policy: DuplicatePolicy = "ask",
+  ): Promise<number> {
     if (files.length === 0) return 0;
     const accepted = files.filter(({ file }) => !validateFile(file, this.maxBytes));
     let batchId: string | null = null;
@@ -184,7 +194,7 @@ export class UploadManager {
         batchId = null;
         files = files.map((f) => ({ ...f }));
         for (const { file, relativePath } of files) {
-          this.items.push(this.newItem(file, relativePath, null, "error", errorMessage(error)));
+          this.items.push(this.newItem(file, relativePath, null, "error", errorMessage(error), policy));
         }
         this.emit();
         return 0;
@@ -192,14 +202,21 @@ export class UploadManager {
     }
     for (const { file, relativePath } of files) {
       const problem = validateFile(file, this.maxBytes);
-      this.items.push(this.newItem(file, relativePath, batchId, problem ? "error" : "queued", problem));
+      this.items.push(this.newItem(file, relativePath, batchId, problem ? "error" : "queued", problem, policy));
     }
     this.emit();
     this.pump();
     return accepted.length;
   }
 
-  private newItem(file: File, relativePath: string | null, batchId: string | null, status: UploadStatus, error: string | null): UploadItem {
+  private newItem(
+    file: File,
+    relativePath: string | null,
+    batchId: string | null,
+    status: UploadStatus,
+    error: string | null,
+    policy: DuplicatePolicy,
+  ): UploadItem {
     this.counter += 1;
     return {
       key: `u${Date.now()}-${this.counter}`,
@@ -219,6 +236,7 @@ export class UploadManager {
       startedAt: null,
       finishedAt: null,
       bytesPerSecond: 0,
+      policy,
     };
   }
 
@@ -238,7 +256,7 @@ export class UploadManager {
   private async run(key: string) {
     this.cancelled.delete(key);
     try {
-      let item = this.get(key);
+      const item = this.get(key);
       if (!item) return;
       let session: UploadSession;
       if (item.uploadId) {
@@ -291,7 +309,9 @@ export class UploadManager {
         this.patch(key, { bytesSent: confirmed });
       }
       this.patch(key, { status: "finalizing", bytesSent: session.size_bytes });
-      const result = await api.post<CompleteResult>(`/uploads/${session.id}/complete`, { duplicate_action: this.duplicatePolicy });
+      const result = await api.post<CompleteResult>(`/uploads/${session.id}/complete`, {
+        duplicate_action: this.get(key)?.policy ?? "ask",
+      });
       this.applyResult(key, result);
     } catch (error) {
       if (error instanceof AbortedError || this.cancelled.has(key)) {

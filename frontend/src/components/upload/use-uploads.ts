@@ -13,16 +13,16 @@ export function useUploadManager(): UploadManager {
   const client = useQueryClient();
   const { data: system } = useSystemInfo();
   useEffect(() => {
-    if (system) manager.maxBytes = system.limits.max_upload_mb * 1024 * 1024;
-  }, [manager, system]);
-  useEffect(() => {
-    manager.onFinished = () => {
-      void client.invalidateQueries({ queryKey: ["dashboard"] });
-      void client.invalidateQueries({ queryKey: ["resources"] });
-      void client.invalidateQueries({ queryKey: ["jobs"] });
-      void client.invalidateQueries({ queryKey: ["batches"] });
-    };
-  }, [client, manager]);
+    manager.configure({
+      maxBytes: system ? system.limits.max_upload_mb * 1024 * 1024 : undefined,
+      onFinished: () => {
+        void client.invalidateQueries({ queryKey: ["dashboard"] });
+        void client.invalidateQueries({ queryKey: ["resources"] });
+        void client.invalidateQueries({ queryKey: ["jobs"] });
+        void client.invalidateQueries({ queryKey: ["batches"] });
+      },
+    });
+  }, [client, manager, system]);
   return manager;
 }
 

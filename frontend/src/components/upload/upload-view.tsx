@@ -40,8 +40,7 @@ export function UploadView() {
     setOptions((current) => ({ ...current, [key]: value || undefined }));
 
   const start = (files: { file: File; relativePath: string | null }[]) => {
-    manager.duplicatePolicy = policy;
-    void manager.addBatch(files, options, batchName.trim() || undefined);
+    void manager.addBatch(files, options, batchName.trim() || undefined, policy);
     setBatchName("");
   };
 
