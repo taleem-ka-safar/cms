@@ -15,7 +15,7 @@ from app.db.enums import ExportStatus, JobKind
 from app.db.models import Batch, Chapter, Export, Resource, StoredFile
 from app.exports import formats
 from app.exports.collect import collect, content_dict, flashcard_dict, knowledge_dict, mcq_dict
-from app.exports.package import DEFAULT_INCLUDE, slugify
+from app.exports.package import slugify
 from app.jobs.queue import StageSpec, enqueue
 from app.services.downloads import attachment_headers, content_disposition
 from app.storage import get_storage
@@ -41,12 +41,20 @@ class ExportCreate(BaseModel):
     resource_ids: list[str] = Field(default_factory=list, max_length=2000)
     batch_id: str | None = None
     chapter_id: str | None = None
-    include: list[Include] = Field(default_factory=lambda: list(DEFAULT_INCLUDE))  # type: ignore[arg-type]
+    include: list[Include] = [
+        "original",
+        "optimized",
+        "text",
+        "ocr",
+        "structure",
+        "content",
+        "knowledge",
+        "mcqs",
+        "flashcards",
+    ]
     statuses: Literal["approved", "reviewable", "all"] = "approved"
-    mcq_formats: list[Literal["json", "csv", "xlsx", "md", "pdf"]] = Field(
-        default_factory=lambda: ["json", "csv", "xlsx", "md"]
-    )  # type: ignore[arg-type]
-    content_formats: list[Literal["md", "pdf"]] = Field(default_factory=lambda: ["md"])  # type: ignore[arg-type]
+    mcq_formats: list[Literal["json", "csv", "xlsx", "md", "pdf"]] = ["json", "csv", "xlsx", "md"]
+    content_formats: list[Literal["md", "pdf"]] = ["md"]
     mark_exported: bool = False
 
     @model_validator(mode="after")

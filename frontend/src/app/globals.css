@@ -1,0 +1,127 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "katex/dist/katex.min.css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0c0e12;
+  --surface: #fbfbfc;
+  --muted: #f4f5f7;
+  --muted-foreground: #5d6470;
+  --faint-foreground: #8a909b;
+  --border: #e5e7eb;
+  --border-strong: #d4d7dd;
+  --input: #dcdfe4;
+  --ring: #0d6e63;
+  --primary: #0d6e63;
+  --primary-hover: #0b5d54;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8f3f1;
+  --accent: #f1f2f4;
+  --accent-foreground: #0c0e12;
+  --destructive: #c0352d;
+  --destructive-soft: #fdf0ef;
+  --success: #17803d;
+  --success-soft: #ebf6ee;
+  --warning: #a85b06;
+  --warning-soft: #fdf4e7;
+  --info: #2457c5;
+  --info-soft: #edf2fd;
+  --sidebar: #f7f8f9;
+  --sidebar-border: #e8eaed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .prose-studio {
+    line-height: 1.65;
+    font-size: 0.975rem;
+  }
+  .prose-studio h1 { font-size: 1.35rem; font-weight: 600; margin: 0.25rem 0 0.75rem; letter-spacing: -0.01em; }
+  .prose-studio h2 { font-size: 1.1rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
+  .prose-studio h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.4rem; }
+  .prose-studio p { margin: 0.5rem 0; }
+  .prose-studio ul { list-style: disc; padding-left: 1.25rem; margin: 0.4rem 0; }
+  .prose-studio ol { list-style: decimal; padding-left: 1.25rem; margin: 0.4rem 0; }
+  .prose-studio li { margin: 0.2rem 0; }
+  .prose-studio code { font-family: var(--font-mono); font-size: 0.85em; background: var(--muted); padding: 0.1rem 0.3rem; border-radius: 4px; }
+  .prose-studio table { border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+  .prose-studio th, .prose-studio td { border: 1px solid var(--border); padding: 0.3rem 0.55rem; text-align: left; }
+  .prose-studio th { background: var(--surface); font-weight: 600; }
+  .prose-studio blockquote { border-left: 3px solid var(--border-strong); padding-left: 0.75rem; color: var(--muted-foreground); }
+  .prose-studio input[type="checkbox"] { margin-right: 0.4rem; }
+  .text-layer {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  mark.hit {
+    background: #fff1b8;
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+}

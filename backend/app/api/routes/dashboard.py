@@ -69,7 +69,10 @@ def dashboard(db: DB) -> dict[str, Any]:
         )
         or 0
     )
-    job_counts = dict(db.execute(select(Job.status, func.count()).group_by(Job.status)).all())
+    job_counts: dict[str, int] = {
+        str(k): int(v)
+        for k, v in db.execute(select(Job.status, func.count()).group_by(Job.status)).all()
+    }
     failed_recent = (
         db.scalar(
             select(func.count())
@@ -119,12 +122,13 @@ def dashboard(db: DB) -> dict[str, Any]:
     batches = db.scalars(select(Batch).order_by(Batch.created_at.desc()).limit(5)).all()
 
     pending_items: list[dict[str, Any]] = []
-    for name, model in (
+    review_models: list[tuple[str, Any]] = [
         ("mcq", MCQ),
         ("content", GeneratedContent),
         ("flashcard", Flashcard),
         ("knowledge", KnowledgeItem),
-    ):
+    ]
+    for name, model in review_models:
         for item in db.scalars(
             select(model)
             .where(model.status == ReviewStatus.NEEDS_REVIEW)

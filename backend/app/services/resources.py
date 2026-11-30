@@ -54,7 +54,7 @@ def get_resource(db: Session, resource_id: str) -> Resource:
 
 def _review_exists(status_values: list[str]) -> Any:
     clauses = [
-        exists().where(model.resource_id == Resource.id, model.status.in_(status_values))  # type: ignore[attr-defined]
+        exists().where(model.resource_id == Resource.id, model.status.in_(status_values))
         for model in REVIEW_MODELS
     ]
     return or_(*clauses)
@@ -290,7 +290,7 @@ def content_counts(db: Session, resource_id: str) -> dict[str, dict[str, int]]:
         rows = db.execute(
             select(model.status, func.count())
             .where(model.resource_id == resource_id)
-            .group_by(model.status)  # type: ignore[attr-defined]
+            .group_by(model.status)
         ).all()
         result[name] = {str(status): int(count) for status, count in rows}
     return result

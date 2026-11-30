@@ -54,7 +54,10 @@ def list_jobs(
         order = (Job.priority.asc(), Job.created_at.asc())  # type: ignore[assignment]
     jobs = list(db.scalars(query.order_by(*order).limit(page_size).offset((page - 1) * page_size)))
     resources = _resources(db, jobs)
-    counts = dict(db.execute(select(Job.status, func.count()).group_by(Job.status)).all())
+    counts: dict[str, int] = {
+        str(s): int(c)
+        for s, c in db.execute(select(Job.status, func.count()).group_by(Job.status)).all()
+    }
     return {
         "items": [job_dict(j, resource=resources.get(j.resource_id or "")) for j in jobs],
         "total": total,
