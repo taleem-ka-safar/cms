@@ -95,8 +95,7 @@ export function useResources(filters: Filters) {
     queryKey: keys.resources(filters),
     queryFn: () => api.get<Page<ResourceSummary>>("/resources", filters),
     placeholderData: keepPreviousData,
-    refetchInterval: (query) =>
-      query.state.data?.items.some((r) => ACTIVE.has(r.processing_status)) ? 3000 : false,
+    refetchInterval: (query) => (query.state.data?.items.some((r) => ACTIVE.has(r.processing_status)) ? 3000 : false),
   });
 }
 
@@ -148,9 +147,12 @@ export function useHistory(id: string) {
   return useQuery({
     queryKey: keys.history(id),
     queryFn: () =>
-      api.get<{ jobs: Job[]; activity: import("./types").ActivityEvent[]; optimization_runs: import("./types").OptimizationRun[]; files: import("./types").StoredFileInfo[] }>(
-        `/resources/${id}/history`,
-      ),
+      api.get<{
+        jobs: Job[];
+        activity: import("./types").ActivityEvent[];
+        optimization_runs: import("./types").OptimizationRun[];
+        files: import("./types").StoredFileInfo[];
+      }>(`/resources/${id}/history`),
   });
 }
 
@@ -217,8 +219,7 @@ export function useStudio(resourceId: string) {
   return useQuery({
     queryKey: keys.studio(resourceId),
     queryFn: () => api.get<StudioOverview>(`/studio/${resourceId}`),
-    refetchInterval: (query) =>
-      query.state.data?.jobs.some((j) => j.status === "queued" || j.status === "running") ? 2500 : false,
+    refetchInterval: (query) => (query.state.data?.jobs.some((j) => j.status === "queued" || j.status === "running") ? 2500 : false),
   });
 }
 
@@ -255,8 +256,7 @@ export function useExports() {
   return useQuery({
     queryKey: keys.exports,
     queryFn: () => api.get<Page<ExportRecord>>("/exports", { page_size: 50 }),
-    refetchInterval: (query) =>
-      query.state.data?.items.some((e) => e.status === "queued" || e.status === "running") ? 2000 : false,
+    refetchInterval: (query) => (query.state.data?.items.some((e) => e.status === "queued" || e.status === "running") ? 2000 : false),
   });
 }
 
@@ -264,9 +264,12 @@ export function useProcessingSettings() {
   return useQuery({
     queryKey: keys.settings("processing"),
     queryFn: () =>
-      api.get<{ settings: ProcessingSettings; pdf_profiles: Record<string, Record<string, unknown>>; image_profiles: Record<string, Record<string, unknown>>; avif_supported: boolean }>(
-        "/settings/processing",
-      ),
+      api.get<{
+        settings: ProcessingSettings;
+        pdf_profiles: Record<string, Record<string, unknown>>;
+        image_profiles: Record<string, Record<string, unknown>>;
+        avif_supported: boolean;
+      }>("/settings/processing"),
   });
 }
 

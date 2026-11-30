@@ -301,7 +301,15 @@ export interface JobList extends Page<Job> {
 }
 
 export interface WorkerList {
-  items: { id: string; hostname: string; pid: number; status: string; current_job_id: string | null; heartbeat_at: string; started_at: string }[];
+  items: {
+    id: string;
+    hostname: string;
+    pid: number;
+    status: string;
+    current_job_id: string | null;
+    heartbeat_at: string;
+    started_at: string;
+  }[];
   online: number;
   busy: number;
 }
@@ -633,7 +641,15 @@ export interface ActivityEvent {
 }
 
 export interface Dashboard {
-  resources: { total: number; processed: number; processing: number; failed: number; partial: number; archived: number; by_status: Record<string, number> };
+  resources: {
+    total: number;
+    processed: number;
+    processing: number;
+    failed: number;
+    partial: number;
+    archived: number;
+    by_status: Record<string, number>;
+  };
   storage: { original_bytes: number; optimized_bytes: number; saved_bytes: number; optimized_resources: number; derived_bytes: number };
   jobs: { queued: number; running: number; failed: number; failed_last_7_days: number; completed: number };
   content: {
@@ -742,6 +758,27 @@ export interface StorageInfo {
 
 export interface AiUsage {
   days: number;
-  by_task: { task: string; model: string; calls: number; input_tokens: number; output_tokens: number; cost_usd: number | null; succeeded: number }[];
-  recent: { id: ID; task: string; provider: string; model: string; input_tokens: number | null; output_tokens: number | null; cost_usd: number | null; latency_ms: number | null; success: boolean; error_message: string | null; attempts: number; created_at: string }[];
+  by_task: {
+    task: string;
+    model: string;
+    calls: number;
+    input_tokens: number;
+    output_tokens: number;
+    cost_usd: number | null;
+    succeeded: number;
+  }[];
+  recent: {
+    id: ID;
+    task: string;
+    provider: string;
+    model: string;
+    input_tokens: number | null;
+    output_tokens: number | null;
+    cost_usd: number | null;
+    latency_ms: number | null;
+    success: boolean;
+    error_message: string | null;
+    attempts: number;
+    created_at: string;
+  }[];
 }

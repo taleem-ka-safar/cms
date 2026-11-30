@@ -21,7 +21,11 @@ export function TBody(props: React.HTMLAttributes<HTMLTableSectionElement>) {
 export function TR({ className, selected, ...props }: React.HTMLAttributes<HTMLTableRowElement> & { selected?: boolean }) {
   return (
     <tr
-      className={cn("border-b transition-colors last:border-b-0 hover:bg-surface", selected && "bg-primary-soft/60 hover:bg-primary-soft/70", className)}
+      className={cn(
+        "border-b transition-colors last:border-b-0 hover:bg-surface",
+        selected && "bg-primary-soft/60 hover:bg-primary-soft/70",
+        className,
+      )}
       {...props}
     />
   );

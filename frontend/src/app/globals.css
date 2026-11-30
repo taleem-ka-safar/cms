@@ -98,19 +98,68 @@
     line-height: 1.65;
     font-size: 0.975rem;
   }
-  .prose-studio h1 { font-size: 1.35rem; font-weight: 600; margin: 0.25rem 0 0.75rem; letter-spacing: -0.01em; }
-  .prose-studio h2 { font-size: 1.1rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
-  .prose-studio h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 0.4rem; }
-  .prose-studio p { margin: 0.5rem 0; }
-  .prose-studio ul { list-style: disc; padding-left: 1.25rem; margin: 0.4rem 0; }
-  .prose-studio ol { list-style: decimal; padding-left: 1.25rem; margin: 0.4rem 0; }
-  .prose-studio li { margin: 0.2rem 0; }
-  .prose-studio code { font-family: var(--font-mono); font-size: 0.85em; background: var(--muted); padding: 0.1rem 0.3rem; border-radius: 4px; }
-  .prose-studio table { border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
-  .prose-studio th, .prose-studio td { border: 1px solid var(--border); padding: 0.3rem 0.55rem; text-align: left; }
-  .prose-studio th { background: var(--surface); font-weight: 600; }
-  .prose-studio blockquote { border-left: 3px solid var(--border-strong); padding-left: 0.75rem; color: var(--muted-foreground); }
-  .prose-studio input[type="checkbox"] { margin-right: 0.4rem; }
+  .prose-studio h1 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0.75rem;
+    letter-spacing: -0.01em;
+  }
+  .prose-studio h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 1.25rem 0 0.5rem;
+  }
+  .prose-studio h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 1rem 0 0.4rem;
+  }
+  .prose-studio p {
+    margin: 0.5rem 0;
+  }
+  .prose-studio ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin: 0.4rem 0;
+  }
+  .prose-studio ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+    margin: 0.4rem 0;
+  }
+  .prose-studio li {
+    margin: 0.2rem 0;
+  }
+  .prose-studio code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--muted);
+    padding: 0.1rem 0.3rem;
+    border-radius: 4px;
+  }
+  .prose-studio table {
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+  .prose-studio th,
+  .prose-studio td {
+    border: 1px solid var(--border);
+    padding: 0.3rem 0.55rem;
+    text-align: left;
+  }
+  .prose-studio th {
+    background: var(--surface);
+    font-weight: 600;
+  }
+  .prose-studio blockquote {
+    border-left: 3px solid var(--border-strong);
+    padding-left: 0.75rem;
+    color: var(--muted-foreground);
+  }
+  .prose-studio input[type="checkbox"] {
+    margin-right: 0.4rem;
+  }
   .text-layer {
     font-family: var(--font-mono);
     font-size: 0.86rem;
