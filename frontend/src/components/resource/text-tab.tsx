@@ -339,11 +339,13 @@ export function TextTab({ resource }: { resource: ResourceDetail }) {
               setLayer(v);
               setEditing(false);
             }}
-            options={[
-              { value: "best", label: page?.corrected_text ? "Corrected" : "Cleaned" },
-              { value: "cleaned", label: "Cleaned" },
-              { value: "raw", label: "Raw" },
-            ].filter((o, i) => i !== 1 || !!page?.corrected_text)}
+            options={(
+              [
+                { value: "best", label: page?.corrected_text ? "Corrected" : "Cleaned" },
+                { value: "cleaned", label: "Cleaned" },
+                { value: "raw", label: "Raw" },
+              ] as { value: typeof layer; label: string }[]
+            ).filter((_, i) => i !== 1 || !!page?.corrected_text)}
           />
           <div className="flex items-center gap-1.5">
             {(resource.file_kind === "pdf" || resource.file_kind === "image") && (

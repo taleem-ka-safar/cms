@@ -103,6 +103,7 @@ export function useResource(id: string) {
   return useQuery({
     queryKey: keys.resource(id),
     queryFn: () => api.get<ResourceDetail>(`/resources/${id}`),
+    enabled: !!id,
     refetchInterval: (query) => {
       const data = query.state.data;
       if (!data) return false;

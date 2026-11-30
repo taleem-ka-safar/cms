@@ -12,6 +12,7 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -19,6 +20,7 @@ import { api } from "@/lib/api/client";
 import { useApiMutation, useRevisions } from "@/lib/api/queries";
 import type { Flashcard, GeneratedContent, KnowledgeItem, MCQ, ReviewItem } from "@/lib/api/types";
 import { formatDate, humanize, pagesLabel } from "@/lib/format";
+import { useHotkeys } from "@/lib/hotkeys";
 import { cn } from "@/lib/utils";
 
 import { Markdown, MathText } from "../common/markdown";
@@ -41,11 +43,13 @@ import { SourceViewer } from "./source-viewer";
 
 const LETTERS = "ABCDEF";
 
-export function useReviewActions(item: ReviewItem) {
+export function useReviewActions(item: ReviewItem, onStatusChange?: (status: string) => void) {
   const base = `/items/${item.entity_type}/${item.id}`;
   const status = useApiMutation((body: { status: string; note?: string }) => api.post(`${base}/status`, body), {
-    onSuccess: (_r, body) =>
-      toast.success(body.status === "approved" ? "Approved" : body.status === "rejected" ? "Rejected" : "Moved to review"),
+    onSuccess: (_r, body) => {
+      toast.success(body.status === "approved" ? "Approved" : body.status === "rejected" ? "Rejected" : "Moved to review");
+      onStatusChange?.(body.status);
+    },
   });
   const flag = useApiMutation((body: { flagged: boolean; reason?: string }) => api.post(`${base}/flag`, body), {
     onSuccess: (_r, body) => toast.success(body.flagged ? "Flagged" : "Flag removed"),
@@ -259,6 +263,9 @@ export function ItemCard({
   onSelect,
   compact,
   focused,
+  showResource,
+  shortcuts,
+  onStatusChange,
 }: {
   item: ReviewItem;
   selectable?: boolean;
@@ -266,19 +273,36 @@ export function ItemCard({
   onSelect?: (checked: boolean) => void;
   compact?: boolean;
   focused?: boolean;
+  /** Show which resource the item came from (lists that span resources). */
+  showResource?: boolean;
+  /** Enable single-key review shortcuts (A approve, R reject, E edit, F flag, S source). */
+  shortcuts?: boolean;
+  onStatusChange?: (status: string) => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [history, setHistory] = useState(false);
   const [flagging, setFlagging] = useState(false);
   const [source, setSource] = useState(false);
   const [expanded, setExpanded] = useState(!compact);
-  const { status, flag, regenerate } = useReviewActions(item);
+  const { status, flag, regenerate } = useReviewActions(item, onStatusChange);
   const issues = item.quality.issues ?? [];
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");
   const pending = status.isPending || flag.isPending || regenerate.isPending;
   const superseded = item.status === "superseded";
+  const canApprove = !superseded && item.status !== "approved" && item.status !== "exported";
   const title = itemTitle(item);
+
+  useHotkeys(
+    {
+      a: () => canApprove && !pending && status.mutate({ status: "approved" }),
+      r: () => !superseded && item.status !== "rejected" && !pending && status.mutate({ status: "rejected" }),
+      e: () => !superseded && setEditing(true),
+      f: () => (item.flagged ? flag.mutate({ flagged: false }) : setFlagging(true)),
+      s: () => setSource(true),
+    },
+    !!shortcuts,
+  );
 
   return (
     <article
@@ -322,6 +346,11 @@ export function ItemCard({
         </div>
       </header>
       <div className="grid gap-3 px-4 py-3">
+        {showResource && (
+          <Link href={`/studio/${item.resource_id}`} className="-mb-1 truncate text-[12px] text-muted-foreground hover:text-foreground">
+            {item.resource_title ?? "Resource"}
+          </Link>
+        )}
         {title && <h3 className="text-[14px] font-semibold">{title}</h3>}
         {item.flagged && (
           <div className="flex items-start gap-2 rounded-md bg-warning-soft px-3 py-2 text-[12.5px] text-[#7a4304]">
@@ -368,7 +397,7 @@ export function ItemCard({
               size="sm"
               variant={item.status === "approved" ? "secondary" : "default"}
               onClick={() => status.mutate({ status: "approved" })}
-              disabled={pending || item.status === "approved" || item.status === "exported"}
+              disabled={pending || !canApprove}
               data-testid="approve"
             >
               <CheckIcon /> {item.parent_id && item.status !== "approved" ? "Approve replacement" : "Approve"}
