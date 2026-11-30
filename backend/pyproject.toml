@@ -52,6 +52,8 @@ ignore = [
     "RUF002",
     "RUF003",
     "S101",   # assert is fine in tests
+    "S110",   # best-effort probing of optional document features is deliberate
+    "S112",
     "S603",   # subprocess without shell is intentional (tesseract, soffice)
     "S607",   # partial executable path is configurable by design
     "B008",   # FastAPI Depends() in defaults

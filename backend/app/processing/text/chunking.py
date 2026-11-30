@@ -98,15 +98,15 @@ def build_chunks(
         offsets: list[tuple[int, int]] = []
         last_page: int | None = None
         cursor = 0
-        for page, para in group:
+        for page, para_text in group:
             if page != last_page:
                 marker = f"[Page {page}]\n"
                 parts.append(marker)
                 offsets.append((cursor, page))
                 cursor += len(marker)
                 last_page = page
-            parts.append(para + "\n\n")
-            cursor += len(para) + 2
+            parts.append(para_text + "\n\n")
+            cursor += len(para_text) + 2
         text = "".join(parts).strip()
         pages = sorted({p for p, _ in group})
         chunks.append(SourceChunk(text=text, pages=pages, page_offsets=offsets))

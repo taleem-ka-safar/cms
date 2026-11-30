@@ -12,9 +12,11 @@ import ast
 import math
 import operator
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
-_BIN_OPS = {
+_BIN_OPS: dict[type[ast.operator], Callable[[Any, Any], Any]] = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
     ast.Mult: operator.mul,
@@ -23,14 +25,17 @@ _BIN_OPS = {
     ast.Mod: operator.mod,
     ast.FloorDiv: operator.floordiv,
 }
-_UNARY_OPS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
+_UNARY_OPS: dict[type[ast.unaryop], Callable[[Any], Any]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
 
 
-def _deg(fn):  # type: ignore[no-untyped-def]
+def _deg(fn: Callable[[float], float]) -> Callable[[float], float]:
     return lambda x: fn(math.radians(x))
 
 
-_FUNCS = {
+_FUNCS: dict[str, Callable[..., Any]] = {
     "sqrt": math.sqrt,
     "cbrt": lambda x: math.copysign(abs(x) ** (1 / 3), x),
     "abs": abs,
