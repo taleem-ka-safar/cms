@@ -112,7 +112,10 @@ jobs:
         working-directory: frontend
         run: |
           mkdir -p /tmp/out
-          npm install --no-audit --no-fund --package-lock-only
+          # A full install (not --package-lock-only) produces a lockfile that `npm ci` accepts.
+          npm install --no-audit --no-fund
+          rm -rf node_modules
+          npm ci --no-audit --no-fund
           cp package-lock.json /tmp/out/package-lock.json
       - name: Lock and autogenerate migration
         working-directory: backend
