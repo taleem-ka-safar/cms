@@ -82,14 +82,13 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
         "LibreOffice",
         office or "not configured (Office previews disabled)",
     )
-    status = ai_status(settings)
-    line(
-        "ok" if status["configured"] else "info",
-        "AI",
-        f"{status['provider']} {status['model'] or ''}".strip()
-        if status["configured"]
-        else " ".join(status["problems"]),
+    ai = ai_status(settings)
+    detail = (
+        f"{ai['provider']} {ai['model'] or ''}".strip()
+        if ai["configured"]
+        else " ".join(ai["problems"])
     )
+    line("ok" if ai["configured"] else "info", "AI", detail)
     return 0 if ok else 1
 
 
