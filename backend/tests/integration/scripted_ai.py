@@ -50,12 +50,30 @@ class ScriptedProvider(AIProvider):
         words = sentence[0].split()
         return {"evidence": " ".join(words[: min(14, len(words))]), "pages": [sentence[1]]}
 
+    STEMS = (
+        "Which statement about this passage is supported by the textbook",
+        "Identify the claim that a careful student would accept as correct here",
+        "Select the conclusion that follows directly from the explanation given",
+        "Choose the description that matches the definition provided in class notes",
+        "Pick the option a teacher would mark correct for this short revision prompt",
+        "Determine which alternative correctly restates the principle being discussed",
+        "Decide which answer reflects the property highlighted in the reading",
+        "Find the response consistent with the worked example shown earlier",
+    )
+
     def _mcq(self, request: AIRequest, sentences: list[tuple[str, int]]) -> dict[str, Any]:
         count = int(re.search(r"Write (\d+) high-quality", request.prompt).group(1))  # type: ignore[union-attr]
-        difficulty = re.search(r"Distribution: \d+ (\w+)", request.prompt).group(1)  # type: ignore[union-attr]
+        distribution = re.search(r"Distribution: ([^.\n]+)\.", request.prompt).group(1)  # type: ignore[union-attr]
+        difficulties: list[str] = []
+        for amount, level in re.findall(r"(\d+) (easy|medium|hard)", distribution):
+            difficulties += [level] * int(amount)
         questions = []
+        # Like a real model following "do not repeat these existing questions".
+        fresh = [s for s in self.STEMS if s not in request.prompt] or list(self.STEMS)
         for i in range(count):
             sentence = sentences[i % len(sentences)]
+            difficulty = difficulties[i] if i < len(difficulties) else "medium"
+            stem = fresh[i % len(fresh)]
             if "3 N and 4 N" in sentence[0] and "numerical" in request.prompt:
                 questions.append({
                     "question": "Two perpendicular force components are 3 N and 4 N. What is the magnitude of the resultant force?",
@@ -66,7 +84,7 @@ class ScriptedProvider(AIProvider):
                 })  # fmt: skip
                 continue
             questions.append({
-                "question": f"According to the text, which statement is correct (item {i + 1}) about this idea: {sentence[0][:60]}?",
+                "question": f"{stem} (variant {i + 1})?",
                 "options": [f"Statement {i}-a is accurate", f"Statement {i}-b is accurate", f"Statement {i}-c is accurate", f"Statement {i}-d is accurate"],
                 "correct_option": "A", "explanation": f"The source states: {sentence[0][:120]}",
                 "difficulty": difficulty, "question_type": "conceptual", "cognitive_level": "understand",

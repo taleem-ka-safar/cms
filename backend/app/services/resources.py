@@ -199,6 +199,8 @@ def update_resource(db: Session, resource: Resource, changes: dict[str, Any]) ->
         }
     resource.updated_at = utcnow()
     db.flush()
+    # Foreign keys changed above; reload the related objects so responses are not stale.
+    db.expire(resource, ["class_level", "subject", "chapter", "resource_type"])
     search.index_resource(db, resource)
     return resource
 
