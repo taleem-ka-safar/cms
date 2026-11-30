@@ -274,14 +274,14 @@ def stage_inspect(ctx: StageContext) -> StageResult:
         if resource.file_kind == FileKind.IMAGE:
             from app.processing.image.optimize import inspect_image
 
-            info = inspect_image(path)
+            image_info = inspect_image(path)
             needs = options.ocr.ocr_images and ocr_mode != "off"
             with ctx.db() as db:
                 res = db.get(Resource, ctx.rid)
                 assert res is not None
                 res.page_count = 1
-                res.width, res.height = info.width, info.height
-                res.doc_metadata = {"image": info.as_dict()}
+                res.width, res.height = image_info.width, image_info.height
+                res.doc_metadata = {"image": image_info.as_dict()}
                 res.inspection = {"document_type": "image", "page_classification": {"image": 1}}
                 existing = _reset_pages_if_needed(db, ctx.rid, 1, reset)
                 page = existing.get(1) or DocumentPage(
@@ -290,7 +290,7 @@ def stage_inspect(ctx: StageContext) -> StageResult:
                 if page.id not in {p.id for p in existing.values()}:
                     db.add(page)
                 page.unit = "image"
-                page.width, page.height = float(info.width), float(info.height)
+                page.width, page.height = float(image_info.width), float(image_info.height)
                 page.classification = PageClassification.IMAGE
                 page.image_count = 1
                 page.image_coverage = 1.0
@@ -298,8 +298,8 @@ def stage_inspect(ctx: StageContext) -> StageResult:
                 page.ocr_status = OcrStatus.PENDING if needs else OcrStatus.SKIPPED
                 res.ocr_status = OcrStatus.PENDING if needs else OcrStatus.SKIPPED
             return StageResult(
-                message=f"{info.width}×{info.height} px {info.format or ''} image".strip(),
-                details=info.as_dict(),
+                message=f"{image_info.width}×{image_info.height} px {image_info.format or ''} image".strip(),
+                details=image_info.as_dict(),
             )
 
         # DOCX / PPTX

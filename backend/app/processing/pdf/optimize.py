@@ -177,7 +177,7 @@ def _recompress_images(doc: Any, profile: PdfProfile) -> dict[str, Any]:
             if channels not in (1, 3) or not _colorspace_ok(doc, xref, channels):
                 stats["images_skipped_unsafe"] += 1
                 continue
-            image = Image.open(io.BytesIO(info["image"]))
+            image: Image.Image = Image.open(io.BytesIO(info["image"]))
             image.load()
             if min(image.size) < MIN_IMAGE_SIDE:
                 continue

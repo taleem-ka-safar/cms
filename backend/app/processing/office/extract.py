@@ -233,7 +233,7 @@ def extract_pptx(path: Path) -> OfficeExtraction:
         units.append(OfficeUnit(number=index, text="\n\n".join(parts), lines=lines, title=title))
     if not units:
         raise PermanentError("The presentation has no slides.")
-    metadata = {
+    metadata: dict[str, Any] = {
         "core": _core_properties(presentation.core_properties),
         "app": _app_properties(path),
     }

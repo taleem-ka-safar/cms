@@ -16,13 +16,15 @@ if config.config_file_name is not None and config.attributes.get("configure_logg
 settings = get_settings()
 url = config.attributes.get("database_url") or settings.database_url
 config.set_main_option("sqlalchemy.url", str(url).replace("%", "%%"))
+if settings.sqlite_path is not None:
+    settings.sqlite_path.parent.mkdir(parents=True, exist_ok=True)
 target_metadata = Base.metadata
 
 # FTS5 virtual tables (and their shadow tables) are managed by raw SQL migrations.
 FTS_PREFIXES = ("search_resources", "search_pages")
 
 
-def include_object(obj, name, type_, reflected, compare_to):  # type: ignore[no-untyped-def]
+def include_object(obj, name, type_, reflected, compare_to):
     return not (type_ == "table" and name and name.startswith(FTS_PREFIXES))
 
 
@@ -53,7 +55,7 @@ def run_migrations_online() -> None:
         _run(connectable)
 
 
-def _run(connection) -> None:  # type: ignore[no-untyped-def]
+def _run(connection) -> None:
     context.configure(
         connection=connection,
         target_metadata=target_metadata,

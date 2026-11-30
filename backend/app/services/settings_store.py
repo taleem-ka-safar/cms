@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TypeVar, cast
+from typing import TypeVar
 
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
@@ -47,12 +47,12 @@ def save_settings(db: Session, key: str, value: StrictModel) -> StrictModel:
 
 
 def processing_settings(db: Session) -> ProcessingSettings:
-    return cast(ProcessingSettings, load_settings(db, "processing", ProcessingSettings))
+    return load_settings(db, "processing", ProcessingSettings)
 
 
 def pipeline_settings(db: Session) -> PipelineSettings:
-    return cast(PipelineSettings, load_settings(db, "pipeline", PipelineSettings))
+    return load_settings(db, "pipeline", PipelineSettings)
 
 
 def ai_settings(db: Session) -> AISettings:
-    return cast(AISettings, load_settings(db, "ai", AISettings))
+    return load_settings(db, "ai", AISettings)

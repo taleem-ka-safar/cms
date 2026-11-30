@@ -103,7 +103,7 @@ def _find_tables(page: Any) -> list[tuple[tuple[float, float, float, float], str
         rows = getattr(table, "row_count", 0) or markdown.count("\n")
         cols = getattr(table, "col_count", 0) or 2
         if markdown and rows >= 2 and cols >= 2:
-            tables.append((tuple(table.bbox), markdown.strip()))  # type: ignore[arg-type]
+            tables.append((tuple(table.bbox), markdown.strip()))
     return tables
 
 
@@ -118,7 +118,7 @@ def extract_page(page: Any, *, detect_tables: bool = True) -> ExtractedPage:
         if raw.get("type") != 0:
             continue
         bbox = tuple(raw.get("bbox", (0, 0, 0, 0)))
-        if tables and any(_overlap_ratio(bbox, t_bbox) > 0.6 for t_bbox, _ in tables):  # type: ignore[arg-type]
+        if tables and any(_overlap_ratio(bbox, t_bbox) > 0.6 for t_bbox, _ in tables):
             continue
         lines: list[tuple[str, float, bool, float]] = []
         for line in raw.get("lines", []):
@@ -141,7 +141,7 @@ def extract_page(page: Any, *, detect_tables: bool = True) -> ExtractedPage:
                 (text.rstrip(), round(size, 2), bold_chars / weight >= 0.6, float(line["bbox"][1]))
             )
         if lines:
-            blocks.append(_Block(bbox=bbox, lines=lines))  # type: ignore[arg-type]
+            blocks.append(_Block(bbox=bbox, lines=lines))
     for t_bbox, markdown in tables:
         blocks.append(_Block(bbox=t_bbox, lines=[], table=markdown))
 
