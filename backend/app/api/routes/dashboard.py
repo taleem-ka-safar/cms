@@ -32,13 +32,14 @@ router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 def dashboard(db: DB) -> dict[str, Any]:
     now = utcnow()
     active = Resource.is_archived.is_(False)
-    by_status = dict(
-        db.execute(
+    by_status: dict[str, int] = {
+        str(k): int(v)
+        for k, v in db.execute(
             select(Resource.processing_status, func.count())
             .where(active)
             .group_by(Resource.processing_status)
         ).all()
-    )
+    }
     total = sum(by_status.values())
     # Originals are content-addressed: count each unique file once for storage.
     original_bytes = (
