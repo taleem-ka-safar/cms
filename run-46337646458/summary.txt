@@ -1,0 +1,5 @@
+npm 10.9.9
+npm10 ci with npm10 lock: FAILED
+npm11 install: OK
+npm11 ci with npm11 lock: OK
+npm10 ci with npm11 lock: OK

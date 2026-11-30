@@ -1,0 +1,11 @@
+taleem-studio-frontend@0.1.0 /home/runner/work/cms/cms/frontend
+├─┬ @hookform/resolvers@5.9.2
+│ └── ajv@6.15.0 invalid: "^8.12.0" from node_modules/@hookform/resolvers
+└─┬ eslint@9.39.5
+  ├─┬ @eslint/eslintrc@3.3.7
+  │ └── ajv@6.15.0 deduped invalid: "^8.12.0" from node_modules/@hookform/resolvers
+  └── ajv@6.15.0 deduped invalid: "^8.12.0" from node_modules/@hookform/resolvers
+
+npm error code ELSPROBLEMS
+npm error invalid: ajv@6.15.0 /home/runner/work/cms/cms/frontend/node_modules/ajv
+npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-11-30T01_55_31_366Z-debug-0.log
