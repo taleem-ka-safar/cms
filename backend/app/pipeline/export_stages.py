@@ -48,16 +48,18 @@ def resolve_scope(
         ids = list(db.scalars(select(Resource.id).where(Resource.batch_id == ref.get("batch_id"))))
     elif scope == "chapter":
         chapter_id = ref.get("chapter_id")
-        ids = set(db.scalars(select(Resource.id).where(Resource.chapter_id == chapter_id)))
+        direct: set[str] = set(
+            db.scalars(select(Resource.id).where(Resource.chapter_id == chapter_id))
+        )
         for section in db.scalars(
             select(DocumentSection).where(
                 DocumentSection.taxonomy_chapter_id == chapter_id,
                 DocumentSection.is_active.is_(True),
             )
         ):
-            if section.resource_id not in ids:
+            if section.resource_id not in direct:
                 section_filter.setdefault(section.resource_id, []).append(section.id)
-        ids = sorted(ids | set(section_filter))
+        ids = sorted(direct | set(section_filter))
     else:
         raise PermanentError(f"Unknown export scope '{scope}'.")
     return ids, section_filter
@@ -138,7 +140,7 @@ def stage_package(ctx: StageContext) -> StageResult:
         export.status = ExportStatus.COMPLETED
         export.completed_at = utcnow()
         if options.get("mark_exported"):
-            models = {
+            models: dict[str, Any] = {
                 "content": GeneratedContent,
                 "knowledge": KnowledgeItem,
                 "mcq": MCQ,

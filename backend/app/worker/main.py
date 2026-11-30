@@ -33,7 +33,6 @@ from app.db.enums import JobStatus, StageStatus, UploadStatus
 from app.db.models import Job, UploadSession, WorkerHeartbeat
 from app.db.session import reset_engine, session_scope
 from app.jobs import queue
-from app.storage import get_storage
 
 logger = logging.getLogger("app.worker")
 MAINTENANCE_INTERVAL = 30
@@ -66,12 +65,13 @@ def run_maintenance() -> dict[str, int]:
                 )
             )
         )
-        storage = get_storage()
+        from app.services.ingestion import staging_path
+
         for session in expired:
             try:
-                storage.delete(session.staging_key)
-            except Exception:
-                logger.warning("could not delete staging file %s", session.staging_key)
+                staging_path(session).unlink(missing_ok=True)
+            except OSError:
+                logger.warning("could not delete staging file for upload %s", session.id)
             session.status = UploadStatus.EXPIRED
         stale = now - timedelta(seconds=settings.job_lease_seconds * 10)
         for row in db.scalars(select(WorkerHeartbeat).where(WorkerHeartbeat.heartbeat_at < stale)):
@@ -232,8 +232,17 @@ def main() -> None:
         for problem in problems:
             logger.error(problem)
         raise SystemExit(2)
-    from app.db.migrate import ensure_database_current
+    from app.db.migrate import current_revision, ensure_database_current, head_revision
 
+    # The API applies migrations on start; give it a moment when both start together.
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        try:
+            if current_revision() == head_revision():
+                break
+        except Exception:
+            logger.info("waiting for the database to become available")
+        time.sleep(2)
     ensure_database_current()
     count = settings.worker_concurrency
     ctx = mp.get_context("spawn")

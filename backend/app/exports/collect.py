@@ -20,15 +20,15 @@ from app.db.models import (
     StoredFile,
 )
 
-STATUS_FILTERS = {
-    "approved": list(APPROVED_STATUSES),
-    "reviewable": [*APPROVED_STATUSES, *REVIEWABLE_STATUSES, ReviewStatus.DRAFT],
+STATUS_FILTERS: dict[str, list[str]] = {
+    "approved": [str(s) for s in APPROVED_STATUSES],
+    "reviewable": [str(s) for s in (*APPROVED_STATUSES, *REVIEWABLE_STATUSES, ReviewStatus.DRAFT)],
     "all": [s.value for s in ReviewStatus if s != ReviewStatus.SUPERSEDED],
 }
 
 
 def statuses_for(name: str) -> list[str]:
-    return [str(s) for s in STATUS_FILTERS.get(name, STATUS_FILTERS["approved"])]
+    return list(STATUS_FILTERS.get(name, STATUS_FILTERS["approved"]))
 
 
 def _source(item: Any, sections: dict[str, str]) -> dict[str, Any]:

@@ -40,7 +40,17 @@ jobs:
         run: python -m pip install --quiet "uv>=0.5"
 
       - name: Install dependencies
-        run: uv sync
+        run: uv sync --locked
+
+      - name: Migrations apply cleanly and match the models
+        env:
+          DATA_DIR: /tmp/migration-check
+          ADMIN_ACCESS_SECRET: ci-only-secret-value-123456
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade base
+          uv run alembic upgrade head
 
       - name: Ruff lint
         run: uv run ruff check app tests

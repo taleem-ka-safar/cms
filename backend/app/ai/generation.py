@@ -51,7 +51,7 @@ from app.schemas.settings import AISettings
 
 logger = logging.getLogger(__name__)
 
-TASK_LABELS = {
+TASK_LABELS: dict[str, str] = {
     GenerationTask.CHAPTER_SUMMARY: "Chapter summary",
     GenerationTask.STUDY_NOTES: "Study notes",
     GenerationTask.TOPIC_EXPLANATION: "Topic explanation",

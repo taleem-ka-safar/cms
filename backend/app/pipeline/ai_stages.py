@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy import func, select, update
@@ -43,14 +44,14 @@ AI_DISABLED = (
     "AI is not configured (set AI_PROVIDER, AI_MODEL and AI_API_KEY). Nothing was generated."
 )
 
-CONTENT_TYPES = {
+CONTENT_TYPES: dict[str, str] = {
     GenerationTask.CHAPTER_SUMMARY: ContentType.CHAPTER_SUMMARY,
     GenerationTask.STUDY_NOTES: ContentType.STUDY_NOTES,
     GenerationTask.TOPIC_EXPLANATION: ContentType.TOPIC_EXPLANATION,
     GenerationTask.LEARNING_OBJECTIVES: ContentType.LEARNING_OBJECTIVES,
     GenerationTask.REVISION_NOTES: ContentType.REVISION_NOTES,
 }
-KNOWLEDGE_KINDS = {
+KNOWLEDGE_KINDS: dict[str, list[str]] = {
     GenerationTask.DEFINITIONS: ["definition"],
     GenerationTask.FORMULAS: ["formula"],
     GenerationTask.CONCEPTS: [
@@ -224,7 +225,14 @@ def _remaining_flashcards(ctx: StageContext, target: Target, count: int) -> int:
         return max(0, count - int(db.scalar(query) or 0))
 
 
-def make_generation_stage(task: str):  # type: ignore[no-untyped-def]
+def _progress_reporter(ctx: StageContext, base: float, label: str) -> Callable[[str], None]:
+    def report(message: str) -> None:
+        ctx.progress(base, f"{label}: {message}")
+
+    return report
+
+
+def make_generation_stage(task: str) -> Callable[[StageContext], StageResult]:
     label = TASK_LABELS.get(task, task)
 
     def stage(ctx: StageContext) -> StageResult:
@@ -258,7 +266,7 @@ def make_generation_stage(task: str):  # type: ignore[no-untyped-def]
                 except PermanentError as exc:
                     failures.append(exc.message)
                     continue
-            gctx.progress = lambda message, base=base: ctx.progress(base, f"{label}: {message}")
+            gctx.progress = _progress_reporter(ctx, base, label)
             try:
                 if task == GenerationTask.MCQS:
                     config = MCQConfig.from_payload(ctx.payload.get("mcq") or {}, settings)
